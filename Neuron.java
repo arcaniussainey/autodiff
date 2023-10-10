@@ -20,6 +20,7 @@ public class Neuron {
 	}
 
 	public Value forward(Value[] x){
+		if (x.length != w.length){throw new IllegalArgumentException("Wrong amnt of inputs");}
 		Value sum = b;
 		for (int i = 0; i < w.length; i++){
 			sum = sum.add(w[i].mul(x[i]));
