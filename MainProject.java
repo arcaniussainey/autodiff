@@ -70,7 +70,27 @@ public class MainProject {
 			}
 		}
 
-		// we should probably split this into a Layer and an MLP next, since
-		// a single neuron can't learn XOR and that's the obvious thing to try.
+		MLP net = new MLP(2,new Random(8),4,1);
+		System.out.println("XOR");
+		trainXOR(net,400);
+	}
+
+	static double trainXOR(MLP net, int steps){
+		double[][] xs = {{1,1},{1,-1},{-1,1},{-1,-1}};
+		double[] ys = {-1,1,1,-1};
+		double ret = 0;
+		for (int s=0; s<steps; s++){
+			Value loss = new Value(0);
+			for (int i=0; i<xs.length; i++){
+				Value out = net.forward(new Value[]{new Value(xs[i][0]),new Value(xs[i][1])})[0];
+				loss = loss.add(out.sub(new Value(ys[i])).pow(2));
+			}
+			loss.zeroGrad();
+			loss.backward();
+			for (Value p : net.parameters()){p.data -= .1*p.grad;}
+			ret = loss.data;
+			if (s%100 == 0){System.out.println(s + ": " + ret);}
+		}
+		return ret;
 	}
 }
