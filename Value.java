@@ -117,13 +117,18 @@ public class Value {
 
 	/**
 	 * Fills in grad for every node this value depends on.
-	 * Gradients accumulate, so call zeroGrad() between passes.
+	 * Leaves accumulate gradients. Intermediate values need to be reset
+	 * before each traversal, else we propagate their old gradients too.
 	 */
 	public void backward(){
 		ArrayList<Value> order = new ArrayList<>();
 		build_order(this, new HashSet<>(), order);
 
-		this.grad = 1; // d(this)/d(this)
+		for (Value v : order){
+			if (!v.op.equals("")){v.grad = 0;}
+		}
+		if (this.op.equals("")){this.grad += 1;}
+		else {this.grad = 1;} // d(this)/d(this)
 
 		for (int i = order.size() - 1; i >= 0; i--){
 			order.get(i).propagate();
