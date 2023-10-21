@@ -30,7 +30,33 @@ Beyond that, we need some way to know we've got it right. Finite differences are
 
 ### What's not here yet
 
-- `Layer` and an MLP. A single neuron can't learn XOR, which is the obvious next test.
 - Scalars are slow. Eventually this wants tensors, but we should understand the scalar version first.
 - Other operations (exp, log) and a softmax + cross entropy loss.
 - The recursive topological sort will overflow the stack on very deep graphs.
+
+
+## Multiple layers
+
+
+Class representing a value and the operation used to produce it.
+
+Every arithmetic operation returns a new Value pointing back at its
+operands, so a whole calculation becomes a graph. Once we have the
+graph we can walk it backwards and work out how much each input
+contributed to the output (the gradient).
+
+Ie: for z = x*y + x, with x=2 and y=3
+
+x ──┬──[*]── t ──[+]── z
+y ──┘          x ──┘
+
+dz/dx = y + 1 = 4. Notably x appears twice in the graph, so its
+gradient has to be the SUM of what comes back along each path.
+That's why every update below uses += rather than =.
+
+
+Given layers of sizes 4,1 and 2 inputs, the first layer has 4 neurons which each take 2 values. The next has one neuron taking all 4 of the outputs. Our graph is made during forward(), rather than linking each neuron to each other neuron in advance.
+
+When we call backward twice on a graph, we want to add to the gradients of the inputs twice, not add the old intermediate gradients too. So we clear the intermediate grads before traversing it. We still need zeroGrad() if we want to get rid of the previous input gradients.
+
+`javac *.java && java Test` checks some derivatives and that the network learns XOR.

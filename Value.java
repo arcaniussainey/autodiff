@@ -1,23 +1,7 @@
 import java.util.ArrayList;
 import java.util.HashSet;
 
-/**
- * Class representing a value and the operation used to produce it.
- *
- * Every arithmetic operation returns a new Value pointing back at its
- * operands, so a whole calculation becomes a graph. Once we have the
- * graph we can walk it backwards and work out how much each input
- * contributed to the output (the gradient).
- *
- * Ie: for z = x*y + x, with x=2 and y=3
- *
- *      x ──┬──[*]── t ──[+]── z
- *      y ──┘          x ──┘
- *
- * dz/dx = y + 1 = 4. Notably x appears twice in the graph, so its
- * gradient has to be the SUM of what comes back along each path.
- * That's why every update below uses += rather than =.
- */
+
 public class Value {
 	double data;
 	double grad;
